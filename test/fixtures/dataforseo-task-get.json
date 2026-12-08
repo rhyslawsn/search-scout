@@ -1,0 +1,46 @@
+{
+  "version": "0.1.20261201",
+  "status_code": 20000,
+  "status_message": "Ok.",
+  "tasks": [
+    {
+      "id": "12081234-1535-0066-0000-5a1b2c3d4e5f",
+      "status_code": 20000,
+      "status_message": "Ok.",
+      "cost": 0.0006,
+      "data": { "keyword": "chili's skillet queso recipe", "location_code": 2840, "language_code": "en", "tag": "search-1" },
+      "result": [
+        {
+          "keyword": "chili's skillet queso recipe",
+          "type": "organic",
+          "items": [
+            { "type": "ai_overview", "rank_group": 1, "rank_absolute": 1,
+              "items": [
+                { "type": "ai_overview_element", "title": null, "text": "Chili's skillet queso is made with Velveeta, chili and spices.",
+                  "references": [
+                    { "type": "ai_overview_reference", "source": "Food.com", "domain": "www.food.com", "url": "https://www.food.com/recipe/chilis-skillet-queso-123", "title": "Chili's Skillet Queso Recipe", "text": "…" }
+                  ] }
+              ],
+              "references": [
+                { "type": "ai_overview_reference", "domain": "www.copykat.com", "url": "https://copykat.com/chilis-skillet-queso/", "title": "Chili's Skillet Queso" },
+                { "type": "ai_overview_reference", "domain": "www.food.com", "url": "https://www.food.com/recipe/chilis-skillet-queso-123", "title": "dup" }
+              ] },
+            { "type": "organic", "rank_group": 1, "rank_absolute": 2, "domain": "copykat.com", "url": "https://copykat.com/chilis-skillet-queso/", "title": "Chili's Skillet Queso - CopyKat Recipes", "description": "Make Chili's skillet queso at home with this copycat recipe." },
+            { "type": "organic", "rank_group": 2, "rank_absolute": 3, "domain": "pekinthechef.com", "url": "https://pekinthechef.com/chilis/skillet-queso", "title": "Chili's Skillet Queso Recipe | Pekin the Chef", "description": "Our copycat." },
+            { "type": "people_also_ask", "rank_group": 1, "rank_absolute": 4,
+              "items": [
+                { "type": "people_also_ask_element", "title": "What cheese does Chili's use for queso?",
+                  "expanded_element": [ { "type": "people_also_ask_expanded_element", "url": "https://www.example.com/queso-cheese", "title": "Queso cheese", "description": "…" } ] },
+                { "type": "people_also_ask_element", "title": "Is Chili's queso spicy?", "expanded_element": null }
+              ] },
+            { "type": "organic", "rank_group": 3, "rank_absolute": 5, "domain": "www.fastfoodnutrition.org", "url": "https://www.fastfoodnutrition.org/chilis/skillet-queso", "title": "Chili's Skillet Queso Nutrition Facts", "description": "Calories in Chili's skillet queso recipe." },
+            { "type": "organic", "rank_group": 4, "rank_absolute": 6, "domain": "www.food.com", "url": "https://www.food.com/recipe/chilis-skillet-queso-123", "title": "Chili's Skillet Queso Recipe - Food.com", "description": "Copycat skillet queso." },
+            { "type": "organic", "rank_group": 5, "rank_absolute": 7, "domain": "www.chilis.com", "url": "https://www.chilis.com/menu/appetizers/skillet-queso", "title": "Skillet Queso | Appetizers | Chili's", "description": "Order skillet queso online." },
+            { "type": "organic", "rank_group": 6, "rank_absolute": 8, "domain": "www.allrecipes.com", "url": "https://www.allrecipes.com/recipe/queso-dip", "title": "Easy Queso Dip Recipe", "description": "A simple white queso dip." },
+            { "type": "related_searches", "rank_group": 1, "rank_absolute": 9, "items": ["chili's queso ingredients", "chili's white queso recipe"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

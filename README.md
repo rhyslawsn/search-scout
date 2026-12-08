@@ -1,20 +1,52 @@
 # search-scout
 
-Provider-agnostic Google SERP service for Pekin the Chef: a REST API for the recipe enrichment worker and an MCP server for Claude skills. Design doc: https://claude.ai/artifact/9YddAhkL34BNYxQNVfX4py
+Provider-agnostic Google SERP service for Pekin the Chef. The recipe enrichment worker uses the REST API; Claude skills use the MCP server. Both share one cache, one monthly budget and one usage log. Design doc: https://claude.ai/artifact/9YddAhkL34BNYxQNVfX4py
 
-This commit is the deployable scaffold only: `/health`, bearer auth on `/v1/*` and `/mcp`, and the Prisma schema with its first migration. Providers, caching, the competitor filter and MCP tools come next.
+## Providers
+
+| Provider | Modes | Notes |
+| --- | --- | --- |
+| `dataforseo` (default) | queue ($0.60/1K, minutes), live ($2/1K, seconds) | Queue uses a pingback, with a 60 s poller as backstop |
+
+Adding a provider: one adapter in `src/providers/` implementing `SearchProvider`, one line in `src/providers/index.ts`, its env vars, and fixture tests. `SEARCH_PROVIDER` picks the default; `SEARCH_FALLBACK` (comma-separated) is tried in order on timeouts, 429s and 5xx. A request that names a `provider` never falls back. Every result says which provider answered.
+
+## REST API
+
+All `/v1` routes need `Authorization: Bearer $SEARCH_SCOUT_TOKEN`.
+
+| Route | What it does |
+| --- | --- |
+| `POST /v1/searches` | `{ requests: SearchRequest[] (≤100), mode?: "queue" \| "live", provider?, fresh? }`, or one `SearchRequest`. Cache hits and live results come back done; queued ones come back with an id. |
+| `GET /v1/searches/:id` | `queued`, `done` with the result, or `failed` with an error |
+| `POST /v1/competitors` | A search plus the competitor filter and the top Reddit threads. Pass `restaurant` and `dish` to rank pages that name them first. |
+| `GET /v1/competitors/:searchId` | The filtered view of an earlier (queued) search once it's done |
+| `GET /v1/providers` | Providers, capabilities, prices, which is default |
+| `GET /v1/usage` | This month's searches, cache hits and spend per provider, against the budget |
+
+`SearchRequest`: `{ query, country?, restaurantCountry?, location?, language?, device?, depth?, restaurant?, dish? }`. Country is left out unless the caller sets it; if the provider needs a location and none is given, `restaurantCountry` is used, then `us`.
+
+Worker pattern: submit the week's queries with `mode: "queue"` in batches of 100, do other work, then `GET /v1/competitors/:searchId` until each is done.
+
+Budget: past `MONTHLY_BUDGET_USD`, new searches fail with `budget_exceeded` (HTTP 402, or a failed entry in a batch). Cached answers still work. One Slack alert per month.
+
+## MCP
+
+Streamable HTTP at `/mcp` (bearer header) or `/mcp/<SEARCH_SCOUT_TOKEN>` (for claude.ai custom connectors, which can't set headers). Tools: `search_google`, `find_competitors`, `get_search`, `list_providers`, `get_usage`. MCP calls answer from the cache or run a live search.
+
+## Competitor filter
+
+Drops our own site, nutrition, delivery, menu, listing, scraper and social domains (`src/core/filter-defaults.ts`) and pages that aren't recipes, then puts pages naming the restaurant or dish first, in Google order. Rows in the `filter_rules` table add to the defaults and override them per domain (`action` = `drop` or `prefer`). No candidates left → `noCopycatFound: true`.
 
 ## Run locally
 
 ```sh
 npm install
-DATABASE_URL=postgres://... npx prisma migrate deploy
-SEARCH_SCOUT_TOKEN=dev npm run dev
-curl localhost:8080/health
+cp .env.example .env   # fill in
+npx prisma migrate deploy
+npm run dev
+npm test               # no database or provider calls needed
 ```
 
 ## Railway
 
-- Pre-deploy: `npx prisma migrate deploy`
-- Health check: `/health`
-- Variables: `DATABASE_URL`, `SEARCH_SCOUT_TOKEN`, `SEARCH_PROVIDER`, `SEARCH_FALLBACK`, `CACHE_TTL_DAYS`, `MONTHLY_BUDGET_USD`, `PORT`, plus provider keys and `SLACK_WEBHOOK_URL`.
+Pushes to `main` deploy. Pre-deploy: `npx prisma migrate deploy`. Health check: `/health`.
