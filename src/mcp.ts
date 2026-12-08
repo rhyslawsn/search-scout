@@ -25,6 +25,24 @@ const searchShape = {
   fresh: z.boolean().optional().describe("Skip the cache"),
 };
 
+/** Short form for bulk checks: organic results plus counts of the other result types. */
+export function compactView(v: any) {
+  const r = v.result;
+  return {
+    id: v.id,
+    status: v.status,
+    provider: v.provider,
+    cached: v.cached,
+    query: v.request?.query,
+    error: v.error,
+    seconds: v.completedAt ? Math.round((Date.parse(v.completedAt) - Date.parse(v.createdAt)) / 1000) : undefined,
+    organic: r?.organic?.map((o: any) => ({ position: o.position, domain: o.domain, url: o.url, title: o.title })),
+    peopleAlsoAsk: r?.peopleAlsoAsk?.map((p: any) => p.question),
+    aiOverviewSources: r?.aiOverview?.sources?.length ?? 0,
+    relatedSearches: r?.relatedSearches,
+  };
+}
+
 function toRequest(a: any) {
   return {
     query: a.query,
@@ -47,11 +65,15 @@ export function buildMcpServer(deps: AppDeps) {
     {
       description:
         "Google results for a query: organic results, People also ask and the AI Overview when the provider has them. Answers from the cache when it can; otherwise runs a live search (a few seconds). Each result names the provider that answered.",
-      inputSchema: searchShape,
+      inputSchema: {
+        ...searchShape,
+        compact: z.boolean().optional().describe("Return organic results and counts only, without snippets or the AI Overview text"),
+      },
     },
     async (a) => {
       try {
-        return asText(await deps.search.searchNow(toRequest(a), { provider: a.provider, fresh: a.fresh }));
+        const v = await deps.search.searchNow(toRequest(a), { provider: a.provider, fresh: a.fresh });
+        return asText(a.compact ? compactView(v) : v);
       } catch (e) {
         return asError(e);
       }
