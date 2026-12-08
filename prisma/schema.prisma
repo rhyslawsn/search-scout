@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// One row per search. Doubles as the cache: a done row whose expiresAt is in the future is a hit.
+model Search {
+  id             String    @id @default(cuid())
+  cacheKey       String
+  provider       String
+  request        Json
+  status         String    // queued | done | failed
+  providerTaskId String?
+  result         Json?
+  costUsd        Decimal   @default(0) @db.Decimal(10, 6)
+  createdAt      DateTime  @default(now())
+  completedAt    DateTime?
+  expiresAt      DateTime?
+
+  @@index([cacheKey])
+  @@index([providerTaskId])
+  @@map("searches")
+}
+
+/// Daily rollup for /v1/usage and the budget check.
+model UsageDaily {
+  date      DateTime @db.Date
+  provider  String
+  searches  Int      @default(0)
+  cacheHits Int      @default(0)
+  costUsd   Decimal  @default(0) @db.Decimal(10, 6)
+
+  @@id([date, provider])
+  @@map("usage_daily")
+}
+
+/// The competitor filter's domain list, editable without a deploy.
+model FilterRule {
+  domain String  @id
+  action String  // drop | prefer
+  note   String?
+
+  @@map("filter_rules")
+}
