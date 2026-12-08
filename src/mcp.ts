@@ -13,6 +13,9 @@ const asError = (e: unknown) => ({
   content: [{ type: "text" as const, text: e instanceof Error ? e.message : String(e) }],
 });
 
+// Some MCP clients send booleans as "true"/"false" strings; accept both.
+const flag = () => z.preprocess((v) => (v === "true" ? true : v === "false" ? false : v), z.boolean()).optional();
+
 const searchShape = {
   query: z.string().describe("Search query, e.g. 'chili's queso recipe'"),
   country: z.string().optional().describe("ISO country (gl), e.g. 'us'. Leave out unless the user asked for one."),
@@ -22,7 +25,7 @@ const searchShape = {
   device: z.enum(["desktop", "mobile"]).optional(),
   depth: z.number().int().min(1).max(100).optional().describe("Results wanted, default 10"),
   provider: z.string().optional().describe("Force a provider; see list_providers"),
-  fresh: z.boolean().optional().describe("Skip the cache"),
+  fresh: flag().describe("Skip the cache"),
 };
 
 /** Short form for bulk checks: organic results plus counts of the other result types. */
@@ -67,7 +70,7 @@ export function buildMcpServer(deps: AppDeps) {
         "Google results for a query: organic results, People also ask and the AI Overview when the provider has them. Answers from the cache when it can; otherwise runs a live search (a few seconds). Each result names the provider that answered.",
       inputSchema: {
         ...searchShape,
-        compact: z.boolean().optional().describe("Return organic results and counts only, without snippets or the AI Overview text"),
+        compact: flag().describe("Return organic results and counts only, without snippets or the AI Overview text"),
       },
     },
     async (a) => {
@@ -90,7 +93,7 @@ export function buildMcpServer(deps: AppDeps) {
         restaurant: z.string().optional().describe("Restaurant name, e.g. \"Chili's\""),
         dish: z.string().optional().describe("Dish name, e.g. 'skillet queso'"),
         max: z.number().int().min(1).max(10).optional().describe("Candidate pages to return, default 5"),
-        include_reddit: z.boolean().optional().describe("Default true"),
+        include_reddit: flag().describe("Default true"),
       },
     },
     async (a) => {
