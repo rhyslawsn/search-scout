@@ -69,6 +69,8 @@ export class DataForSeoProvider implements SearchProvider {
       language_code: req.language ?? "en",
       device: req.device ?? "desktop",
       depth: req.depth ?? 10,
+      // Google now serves many organic links as google.com/goto redirects; ask DataForSEO for the real URLs.
+      resolve_goto_urls: true,
     };
     if (req.location) {
       task.location_name = req.location;
@@ -109,7 +111,7 @@ export class DataForSeoProvider implements SearchProvider {
   }
 
   async collect(providerTaskId: string, req: SearchRequest): Promise<SearchResult | PendingSearch> {
-    const body = await fetchJson(this.id, `${BASE}/task_get/advanced/${encodeURIComponent(providerTaskId)}`, {
+    const body = await fetchJson(this.id, `${BASE}/task_get/advanced/${encodeURIComponent(providerTaskId)}?resolve_goto_urls=true`, {
       headers: this.headers(),
     });
     const t = body?.tasks?.[0];
@@ -133,7 +135,8 @@ export class DataForSeoProvider implements SearchProvider {
       .map((i) => ({
         position: i.rank_group ?? i.rank_absolute,
         url: i.url,
-        domain: i.domain ?? safeDomain(i.url),
+        // Trust the URL over DataForSEO's domain field, which reads google.com for unresolved redirects.
+        domain: safeDomain(i.url) || i.domain,
         title: i.title ?? "",
         snippet: i.description ?? undefined,
       }));

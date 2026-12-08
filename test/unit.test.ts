@@ -74,14 +74,14 @@ test("competitor filter drops our site, nutrition, non-recipe pages; prefers nam
   const out = filterCompetitors(r.organic, { ...req, rules: mergeRules(DEFAULT_FILTER_RULES, []) });
   assert.deepEqual(
     out.candidates.map((c) => c.domain),
-    ["copykat.com", "www.food.com", "www.allrecipes.com"],
+    ["copykat.com", "food.com", "allrecipes.com"],
   );
   assert.equal(out.candidates[2].namesDishOrRestaurant, false, "generic queso dip ranks last");
   assert.equal(out.noCopycatFound, false);
   const reasons = Object.fromEntries(out.dropped.map((d) => [d.domain, d.reason]));
   assert.equal(reasons["pekinthechef.com"], "our own site");
-  assert.equal(reasons["www.fastfoodnutrition.org"], "nutrition");
-  assert.equal(reasons["www.chilis.com"], "not a recipe page");
+  assert.equal(reasons["fastfoodnutrition.org"], "nutrition");
+  assert.equal(reasons["chilis.com"], "not a recipe page");
 });
 
 test("competitor filter: table rules override defaults; nothing left means noCopycatFound", () => {
@@ -91,11 +91,25 @@ test("competitor filter: table rules override defaults; nothing left means noCop
   ]);
   const organic = new DataForSeoProvider("l", "p").parse(fixture, req).organic;
   const out = filterCompetitors(organic, { ...req, rules });
-  assert.equal(out.candidates[0].domain, "www.food.com");
+  assert.equal(out.candidates[0].domain, "food.com");
   assert.ok(!out.candidates.some((c) => c.domain === "copykat.com"));
 
   const none = filterCompetitors(organic.filter((o) => o.domain.includes("pekin")), { ...req, rules });
   assert.equal(none.noCopycatFound, true);
+});
+
+test("DataForSEO asks for resolved goto URLs; filter drops any left unresolved", () => {
+  const d = new DataForSeoProvider("l", "p");
+  assert.equal(d.toTask({ query: "q" }).resolve_goto_urls, true);
+  const out = filterCompetitors(
+    [
+      { position: 1, url: "https://google.com/goto?url=CAES123&gsessionid=x", domain: "google.com", title: "Chili's Queso Copycat Recipe" },
+      { position: 2, url: "https://copykat.com/chilis-queso/", domain: "copykat.com", title: "Chili's Skillet Queso copycat recipe" },
+    ],
+    { ...req, rules: DEFAULT_FILTER_RULES },
+  );
+  assert.deepEqual(out.candidates.map((c) => c.domain), ["copykat.com"]);
+  assert.equal(out.dropped[0].reason, "unresolved Google redirect");
 });
 
 test("redditQuery strips recipe words", () => {

@@ -31,6 +31,15 @@ const tokens = (s?: string) =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter((t) => t.length > 1 && !STOP.has(t));
 
+export function isGoogleRedirect(url: string) {
+  try {
+    const u = new URL(url);
+    return /(^|\.)google\.[a-z.]+$/.test(u.hostname) && (u.pathname === "/goto" || u.pathname === "/url");
+  } catch {
+    return false;
+  }
+}
+
 const RECIPE_HINT = /\b(recipes?|copycat|copy cat|how to make|homemade)\b/i;
 
 /**
@@ -48,6 +57,10 @@ export function filterCompetitors(
 
   const kept: CompetitorCandidate[] = [];
   for (const r of organic) {
+    if (isGoogleRedirect(r.url)) {
+      dropped.push({ url: r.url, domain: r.domain, reason: "unresolved Google redirect" });
+      continue;
+    }
     const rule = matchRule(r.domain, opts.rules);
     if (rule?.action === "drop") {
       dropped.push({ url: r.url, domain: r.domain, reason: rule.note ?? "dropped domain" });
