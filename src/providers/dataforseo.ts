@@ -31,6 +31,8 @@ const STATUS_OK = 20000;
 const STATUS_CREATED = 20100;
 const STATUS_NO_RESULTS = 40102;
 const STATUS_PENDING = new Set([40601, 40602]);
+// Account-level problems (paused for unusual activity, payment required): worth trying the fallback provider.
+const STATUS_ACCOUNT = new Set([40201, 40200]);
 
 export class DataForSeoProvider implements SearchProvider {
   id = "dataforseo";
@@ -126,7 +128,7 @@ export class DataForSeoProvider implements SearchProvider {
     const base: SearchResult = { provider: this.id, request: req, fetchedAt: new Date().toISOString(), organic: [], raw: body };
     if (t.status_code === STATUS_NO_RESULTS) return base;
     if (t.status_code !== STATUS_OK) {
-      throw new ProviderError(this.id, `task ${t.id}: ${t.status_code} ${t.status_message}`, t.status_code >= 50000);
+      throw new ProviderError(this.id, `task ${t.id}: ${t.status_code} ${t.status_message}`, t.status_code >= 50000 || STATUS_ACCOUNT.has(t.status_code));
     }
     const items: any[] = t.result?.[0]?.items ?? [];
 

@@ -1,9 +1,11 @@
 // Provider registry. Adding a provider = one adapter file + one line here + its env vars.
 
 import { DataForSeoProvider } from "./dataforseo.js";
+import { SerpApiProvider } from "./serpapi.js";
+import { SerperProvider } from "./serper.js";
 import type { SearchProvider } from "../types.js";
 
-const all: SearchProvider[] = [new DataForSeoProvider()];
+const all: SearchProvider[] = [new DataForSeoProvider(), new SerperProvider(), new SerpApiProvider()];
 
 export const providers = new Map(all.map((p) => [p.id, p]));
 

@@ -7,8 +7,10 @@ Provider-agnostic Google SERP service for Pekin the Chef. The recipe enrichment 
 | Provider | Modes | Notes |
 | --- | --- | --- |
 | `dataforseo` (default) | queue ($0.60/1K, minutes), live ($2/1K, seconds) | Queue uses a pingback, with a 60 s poller as backstop |
+| `serper` | live only (1-2 s); budgeted at `SERPER_COST_USD` per search | `SERPER_API_KEY`. Organic, People also ask, related searches. No AI Overview, no device option |
+| `serpapi` | live only; budgeted at `SERPAPI_COST_USD` per search | `SERPAPI_API_KEY`. Organic, Recipes carousel, People also ask, related searches, AI Overview references. Repeats within an hour come from SerpApi's cache |
 
-Adding a provider: one adapter in `src/providers/` implementing `SearchProvider`, one line in `src/providers/index.ts`, its env vars, and fixture tests. `SEARCH_PROVIDER` picks the default; `SEARCH_FALLBACK` (comma-separated) is tried in order on timeouts, 429s and 5xx. A request that names a `provider` never falls back. Every result says which provider answered.
+Adding a provider: one adapter in `src/providers/` implementing `SearchProvider`, one line in `src/providers/index.ts`, its env vars, and fixture tests. `SEARCH_PROVIDER` picks the default; `SEARCH_FALLBACK` (comma-separated) is tried in order on timeouts, 429s, 5xx and account problems such as DataForSEO's paused-account error (40201). Providers without a queue (`serper`, `serpapi`) always run live. A request that names a `provider` never falls back. Every result says which provider answered.
 
 ## REST API
 
