@@ -15,6 +15,15 @@ import {
 
 const URL = "https://google.serper.dev/search";
 
+// Serper reads "Victoria,British Columbia,Canada" (no spaces) as a different Victoria (US results),
+// so we send ", " separators and, when no country was given, take gl from the last location part.
+const COUNTRY_CODES: Record<string, string> = {
+  canada: "ca", "united states": "us", usa: "us", "united kingdom": "gb", uk: "gb", england: "gb",
+  australia: "au", ireland: "ie", "new zealand": "nz", india: "in", singapore: "sg",
+};
+const normalizeLocation = (loc: string) => loc.split(",").map((p) => p.trim()).filter(Boolean).join(", ");
+const countryFromLocation = (loc: string) => COUNTRY_CODES[normalizeLocation(loc).split(", ").pop()!.toLowerCase()] ?? "";
+
 export class SerperProvider implements SearchProvider {
   id = "serper";
   capabilities = {
@@ -43,13 +52,14 @@ export class SerperProvider implements SearchProvider {
 
   /** Map our request to a Serper body. Serper has no device option. */
   toBody(req: SearchRequest) {
-    const country = (req.country ?? req.restaurantCountry ?? "").toLowerCase();
+    const country = (req.country ?? (req.location ? countryFromLocation(req.location) : "") ?? "").toLowerCase()
+      || (req.restaurantCountry ?? "").toLowerCase();
     return {
       q: req.query,
       hl: req.language ?? "en",
       num: req.depth ?? 10,
       ...(country ? { gl: country === "uk" ? "gb" : country } : {}),
-      ...(req.location ? { location: req.location } : {}),
+      ...(req.location ? { location: normalizeLocation(req.location) } : {}),
     };
   }
 

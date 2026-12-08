@@ -9,7 +9,10 @@ const req = { query: "chili's skillet queso recipe", restaurant: "Chili's", dish
 test("Serper: body, cost and parse", () => {
   const s = new SerperProvider("k", 0.001);
   assert.deepEqual(s.toBody({ ...req, location: "Victoria,British Columbia,Canada", country: "uk" }), {
-    q: req.query, hl: "en", num: 10, gl: "gb", location: "Victoria,British Columbia,Canada",
+    q: req.query, hl: "en", num: 10, gl: "gb", location: "Victoria, British Columbia, Canada",
+  });
+  assert.deepEqual(s.toBody({ ...req, location: "Victoria,British Columbia,Canada" }), {
+    q: req.query, hl: "en", num: 10, gl: "ca", location: "Victoria, British Columbia, Canada",
   });
   assert.equal(s.costPerSearchUsd({ query: "q", depth: 20 }, "live"), 0.002);
   const r = s.parse({
