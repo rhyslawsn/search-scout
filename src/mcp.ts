@@ -40,6 +40,8 @@ export function compactView(v: any) {
     error: v.error,
     seconds: v.completedAt ? Math.round((Date.parse(v.completedAt) - Date.parse(v.createdAt)) / 1000) : undefined,
     organic: r?.organic?.map((o: any) => ({ position: o.position, domain: o.domain, url: o.url, title: o.title })),
+    recipes: r?.recipes?.map((o: any) => ({ position: o.position, domain: o.domain, url: o.url, title: o.title })),
+    elementTypes: r?.elementTypes,
     peopleAlsoAsk: r?.peopleAlsoAsk?.map((p: any) => p.question),
     aiOverviewSources: r?.aiOverview?.sources?.length ?? 0,
     relatedSearches: r?.relatedSearches,

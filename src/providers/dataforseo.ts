@@ -141,6 +141,19 @@ export class DataForSeoProvider implements SearchProvider {
         snippet: i.description ?? undefined,
       }));
 
+    base.elementTypes = items.map((i) => i.type).filter((t: unknown): t is string => typeof t === "string");
+
+    // The Recipes carousel is a separate block from the organic list; our own pages often sit there.
+    const recipeEls = items.filter((i) => i.type === "recipes");
+    const recipes = recipeEls
+      .flatMap((r) => (Array.isArray(r.items) && r.items.length ? r.items : [r]))
+      .map((e: any, idx: number) => {
+        const url = e?.url ?? e?.link;
+        return url ? { position: idx + 1, url, domain: safeDomain(url) || e.domain || "", title: e.title ?? "", source: "recipes" as const } : null;
+      })
+      .filter((e): e is NonNullable<typeof e> => e !== null);
+    if (recipeEls.length) base.recipes = recipes;
+
     const paa = items.filter((i) => i.type === "people_also_ask").flatMap((i) => i.items ?? []);
     if (paa.length) {
       base.peopleAlsoAsk = paa

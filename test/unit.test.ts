@@ -62,6 +62,29 @@ test("DataForSEO parse maps organic, PAA, AI Overview, related searches", () => 
   assert.ok(r.raw);
 });
 
+test("DataForSEO parse keeps the Recipes carousel apart from organic results", () => {
+  const body = {
+    tasks: [
+      {
+        id: "x",
+        status_code: 20000,
+        result: [
+          {
+            items: [
+              { type: "recipes", items: [{ title: "Our dip", url: "https://pekinthechef.com/a/b" }, { title: "Theirs", url: "https://www.hotcooking.co.uk/r" }, { title: "No link" }] },
+              { type: "organic", rank_group: 1, url: "https://example.com/x", domain: "example.com", title: "X" },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  const r = new DataForSeoProvider("l", "p").parse(body, req);
+  assert.deepEqual(r.elementTypes, ["recipes", "organic"]);
+  assert.equal(r.organic.length, 1);
+  assert.deepEqual(r.recipes?.map((x) => [x.position, x.domain, x.source]), [[1, "pekinthechef.com", "recipes"], [2, "hotcooking.co.uk", "recipes"]]);
+});
+
 test("DataForSEO parse: no results is an empty result, errors throw", () => {
   const d = new DataForSeoProvider("l", "p");
   const none = d.parse({ tasks: [{ id: "x", status_code: 40102, status_message: "No Search Results." }] }, req);

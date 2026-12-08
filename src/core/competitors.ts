@@ -43,7 +43,10 @@ export class CompetitorService {
     };
     if (v.status !== "done" || !v.result) return out;
     const rules = mergeRules(DEFAULT_FILTER_RULES, await this.store.filterRules().catch(() => []));
-    const f = filterCompetitors(v.result.organic, {
+    // Recipes-carousel entries are competing recipe pages too; add the ones not already in the web results.
+    const seen = new Set(v.result.organic.map((o) => o.url));
+    const pool = [...v.result.organic, ...(v.result.recipes ?? []).filter((r) => !seen.has(r.url))];
+    const f = filterCompetitors(pool, {
       query: v.request.query,
       restaurant: v.request.restaurant,
       dish: v.request.dish,

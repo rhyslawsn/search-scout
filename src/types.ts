@@ -24,6 +24,8 @@ export interface OrganicResult {
   domain: string;
   title: string;
   snippet?: string;
+  /** Where Google showed it: the web results (default) or the Recipes carousel. */
+  source?: "organic" | "recipes";
 }
 
 export interface SearchResult {
@@ -31,6 +33,10 @@ export interface SearchResult {
   request: SearchRequest;
   fetchedAt: string;
   organic: OrganicResult[];
+  /** The Recipes carousel Google shows above or among the web results. */
+  recipes?: OrganicResult[];
+  /** Every result block type the provider returned, in page order. For debugging coverage. */
+  elementTypes?: string[];
   peopleAlsoAsk?: { question: string; url?: string }[];
   aiOverview?: { text?: string; sources: { url: string; title?: string }[] };
   relatedSearches?: string[];
